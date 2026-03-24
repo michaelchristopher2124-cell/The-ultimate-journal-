@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Forex Journal</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTXkgRm9yZXggSm91cm5hbCIsInNob3J0X25hbWUiOiJGb3JleCBKb3VybmFsIiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwYjBhMTAiLCJ0aGVtZV9jb2xvciI6IiMwMGIyY2EifQ==">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0b0a10;
+            --bg-card: rgba(20, 20, 30, 0.8);
+            --cyan: #00b2ca;
+            --cyan-glow: rgba(0, 178, 202, 0.3);
+            --gold: #ffd700;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #e0e0e0;
+            --text-muted: #888;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 178, 202, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .app-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cyan), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px var(--cyan-glow);
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--gold-glow), 0 0 40px rgba(255, 215, 0, 0.2);
+            animation: glow 2s ease-in-out infinite alternate;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--gold-glow), 0 0 60px rgba(255, 215, 0, 0.3);
+        }
+
+        .upgrade-btn.premium-active {
+            background: linear-gradient(135deg, #00b2ca, #00d4aa);
+            color: #fff;
+            animation: none;
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px var(--gold-glow), 0 0 40px rgba(255, 215, 0, 0.2); }
+            to { box-shadow: 0 0 30px var(--gold-glow), 0 0 60px rgba(255, 215, 0, 0.4); }
+        }
+
+        .vip-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(0, 178, 202, 0.1));
+            border: 1px solid var(--gold);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .vip-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .vip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .vip-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .vip-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .vip-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .vip-value.long {
+            color: #00d4aa;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dash-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 178, 202, 0.1);
+        }
+
+        .dash-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .dash-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .dash-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .dash-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--glass);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--cyan);
+            color: #000;
+            border-color: var(--cyan);
+        }
+
+        .btn-danger {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .btn-danger:hover {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(20, 20, 30, 0.95);
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--cyan);
+            border-bottom: 2px solid var(--cyan);
+            white-space: nowrap;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: rgba(0, 178, 202, 0.05);
+        }
+
+        tr.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        tr.locked:hover {
+            background: rgba(255, 0, 0, 0.05);
+        }
+
+        .cell-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px;
+            border-radius: 4px;
+            width: 100%;
+            font-size: 0.8rem;
+        }
+
+        .cell-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        select.cell-input {
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--cyan);
+        }
+
+        .qr-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            margin-top: 30px;
+        }
+
+        .qr-title {
+            font-size: 1.3rem;
+            color: var(--cyan);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .qr-container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-container img {
+            display: block;
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, rgba(20, 20, 30, 0.95), rgba(30, 20, 40, 0.95));
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px var(--gold-glow);
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .modal h2 {
+            color: var(--gold);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .payment-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .payment-row:last-child { margin-bottom: 0; }
+
+        .payment-label { color: var(--text-muted); }
+
+        .payment-value {
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .pin-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--cyan), #00d4aa);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+
+        .modal-btn:hover { transform: scale(1.02); }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: #fff;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .error-msg {
+            color: #ff4444;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .success-msg {
+            color: #00d4aa;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--cyan);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover { background: #00d4aa; }
+
+        @media (max-width: 768px) {
+            .app-title { font-size: 1.5rem; }
+            .dashboard { grid-template-columns: 1fr; }
+            th, td {
+                padding: 6px 4px;
+                font-size: 0.75rem;
+            }
+            .cell-input {
+                padding: 4px;
+                font-size: 0.75rem;
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .stat-value {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .consistency-high { color: #00d4aa !important; }
+        .consistency-medium { color: #ffd700 !important; }
+        .consistency-low { color: #ff4444 !important; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="app-title">⚡⚡ The ultimate trading journal</h1>
+        <button class="upgrade-btn" id="upgradeBtn" onclick="openModal()">🔓 Upgrade to Premium</button>
+    </div>
+
+    <div class="vip-card">
+        <div class="vip-header">👑 Daily VIP Signal</div>
+        <div class="vip-grid">
+            <div class="vip-item">
+                <div class="vip-label">Pair</div>
+                <div class="vip-value">GBPUSD</div>
+            </div>
+            <div class="vip-item">
+                <div class="vip-label">Direction</div>
+                <div class="vip-value long">Long ⬆️</div>
+            </div>
+            <div class="vip-item">
+                <div class="vip-label">Entry</div>
+                <div class="vip-value">111111</div>
+            </div>
+            <div class="vip-item">
+                <div class="vip-label">SL</div>
+                <div class="vip-value">11111</div>
+            </div>
+            <div class="vip-item">
+                <div class="vip-label">TP</div>
+                <div class="vip-value">11111</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="dash-card">
+            <div class="dash-label">Starting Balance</div>
+            <input type="number" class="dash-input" id="startingBalance" value="10000" onchange="updateCalculations()">
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Current Balance</div>
+            <div class="dash-value" id="currentBalance">$10,000.00</div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Overall Win Rate</div>
+            <div class="dash-value" id="overallWinRate">0%</div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Personal Win Rate</div>
+            <div class="dash-value" id="personalWinRate">0%</div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Signal Win Rate</div>
+            <div class="dash-value" id="signalWinRate">0%</div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Top 5 Pairs</div>
+            <div class="stats-grid" id="topPairs">
+                <div class="stat-item"><div class="stat-label">No data yet</div></div>
+            </div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Best Pair</div>
+            <div class="dash-value" id="bestPair">-</div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Profit Consistency</div>
+            <div class="dash-value" id="consistencyScore">0%</div>
+            <div class="stats-grid" style="margin-top: 8px;">
+                <div class="stat-item"><div class="stat-label">How steady your profits are</div></div>
+            </div>
+        </div>
+        <div class="dash-card">
+            <div class="dash-label">Best Strategy</div>
+            <div class="dash-value" id="bestStrategy">-</div>
+            <div class="stats-grid" style="margin-top: 8px;">
+                <div class="stat-item"><div class="stat-label">Min 3 trades required</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn" onclick="exportData()">📥 Export CSV</button>
+        <button class="btn btn-danger" onclick="clearAll()">🗑️ Clear All</button>
+    </div>
+
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table id="journalTable">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Pair</th>
+                        <th>Strategy</th>
+                        <th>Rules?</th>
+                        <th>Signal?</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Running Time</th>
+                        <th>Entry</th>
+                        <th>SL</th>
+                        <th>TP</th>
+                        <th>Profit $</th>
+                        <th>Risk %</th>
+                        <th>Win</th>
+                        <th>Loss</th>
+                        <th>Lot Size</th>
+                        <th>Pips</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="qr-section">
+        <div class="qr-title">📱 Share My Forex Journal</div>
+        <div class="qr-container">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://michaelchristopher2124-cell.github.io/My-fx-v4/" alt="Share App QR Code">
+        </div>
+        <p style="margin-top: 15px; color: var(--text-muted); font-size: 0.9rem;">Scan to access your journal on any device</p>
+    </div>
+
+    <div class="modal-overlay" id="premiumModal">
+        <div class="modal">
+            <div class="modal-icon">🔒</div>
+            <h2>Premium Locked</h2>
+            <p>Upgrade to the full 1,000-Day The ultimate trading journal for just ₦3,500.</p>
+            <div class="payment-box">
+                <div class="payment-row"><span class="payment-label">Bank:</span><span class="payment-value">OPay</span></div>
+                <div class="payment-row"><span class="payment-label">Account:</span><span class="payment-value">8112401459</span></div>
+                <div class="payment-row"><span class="payment-label">Name:</span><span class="payment-value">Michael Segun Martin</span></div>
+            </div>
+            <input type="password" class="pin-input" id="pinInput" placeholder="Enter PIN">
+            <button class="modal-btn" onclick="unlockPremium()">Unlock</button>
+            <button class="modal-btn whatsapp-btn" onclick="sendReceipt()">📱 Send Receipt via WhatsApp</button>
+            <button class="modal-btn close-modal" onclick="closeModal()">Maybe Later</button>
+            <div class="error-msg" id="errorMsg">❌ Incorrect PIN. Please try again.</div>
+            <div class="success-msg" id="successMsg">✅ Premium Activated! Enjoy full access.</div>
+        </div>
+    </div>
+
+    <script>
+        const assetDictionary = {
+            'EURUSD': { type: 'forex', multiplier: 10000 },
+            'GBPUSD': { type: 'forex', multiplier: 10000 },
+            'USDJPY': { type: 'forex', multiplier: 100 },
+            'USDCHF': { type: 'forex', multiplier: 10000 },
+            'AUDUSD': { type: 'forex', multiplier: 10000 },
+            'USDCAD': { type: 'forex', multiplier: 10000 },
+            'NZDUSD': { type: 'forex', multiplier: 10000 },
+            'EURGBP': { type: 'forex', multiplier: 10000 },
+            'EURJPY': { type: 'forex', multiplier: 100 },
+            'GBPJPY': { type: 'forex', multiplier: 100 },
+            'AUDJPY': { type: 'forex', multiplier: 100 },
+            'XAUUSD': { type: 'metal', multiplier: 10 },
+            'XAGUSD': { type: 'metal', multiplier: 10 },
+            'US30': { type: 'index', multiplier: 1 },
+            'US100': { type: 'index', multiplier: 1 },
+            'GER30': { type: 'index', multiplier: 1 },
+            'V10': { type: 'synthetic', multiplier: 10 },
+            'V25': { type: 'synthetic', multiplier: 25 },
+            'V50': { type: 'synthetic', multiplier: 50 },
+            'V75': { type: 'synthetic', multiplier: 75 },
+            'V100': { type: 'synthetic', multiplier: 100 },
+            'Boom500': { type: 'synthetic', multiplier: 10 },
+            'Boom1000': { type: 'synthetic', multiplier: 10 },
+            'Crash500': { type: 'synthetic', multiplier: 10 },
+            'Crash1000': { type: 'synthetic', multiplier: 10 },
+            'StepIndex': { type: 'synthetic', multiplier: 10 }
+        };
+
+        let isPremium = false;
+        const CORRECT_PIN = 'KILLZONE2026';
+        const FREE_ROWS = 5;
+        const TOTAL_ROWS = 1000;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            generateRows();
+            loadState();
+            checkPremiumStatus();
+        });
+
+        function generateRows() {
+            const tbody = document.getElementById('tableBody');
+            const pairOptions = Object.keys(assetDictionary).map(pair => `<option value="${pair}">${pair}</option>`).join('');
+            let html = '';
+            for (let i = 1; i <= TOTAL_ROWS; i++) {
+                const isLocked = i > FREE_ROWS;
+                const rowClass = isLocked ? 'locked' : '';
+                const onclickAttr = isLocked ? `onclick="handleLockedRow(event, ${i})"` : '';
+                html += `
+                    <tr id="row-${i}" class="${rowClass}" ${onclickAttr} data-day="${i}">
+                        <td>${i}</td>
+                        <td><select class="cell-input pair-select" onchange="updateRow(${i})"><option value="">Select Pair</option>${pairOptions}</select></td>
+                        <td><input type="text" class="cell-input" placeholder="Strategy" onchange="saveState()"></td>
+                        <td><input type="checkbox" onchange="saveState()"></td>
+                        <td><input type="checkbox" class="signal-check" onchange="updateRow(${i})"></td>
+                        <td><input type="time" class="cell-input" onchange="calculateRunningTime(${i})"></td>
+                        <td><input type="time" class="cell-input" onchange="calculateRunningTime(${i})"></td>
+                        <td class="running-time">-</td>
+                        <td><input type="number" class="cell-input entry-price" placeholder="0.00000" step="0.00001" onchange="updateRow(${i})"></td>
+                        <td><input type="number" class="cell-input sl-price" placeholder="0.00000" step="0.00001" onchange="updateRow(${i})"></td>
+                        <td><input type="number" class="cell-input tp-price" placeholder="0.00000" step="0.00001" onchange="updateRow(${i})"></td>
+                        <td class="profit-cell">-</td>
+                        <td><input type="number" class="cell-input risk-percent" placeholder="1" min="0.1" max="100" step="0.1" onchange="updateRow(${i})"></td>
+                        <td><input type="checkbox" class="win-check" onchange="handleWinLoss(${i}, 'win')"></td>
+                        <td><input type="checkbox" class="loss-check" onchange="handleWinLoss(${i}, 'loss')"></td>
+                        <td><input type="number" class="cell-input lot-size" placeholder="0.00" step="0.01" readonly></td>
+                        <td class="pips-cell">-</td>
+                    </tr>`;
+            }
+            tbody.innerHTML = html;
+        }
+
+        function handleLockedRow(event, rowNum) {
+            if (isPremium) return;
+            if (rowNum <= FREE_ROWS) return;
+            const target = event.target;
+            if (target.tagName === 'INPUT' || target.tagName === 'SELECT') {
+                event.preventDefault();
+                event.stopPropagation();
+                openModal();
+            }
+        }
+
+        document.addEventListener('focusin', function(e) {
+            if (!isPremium) {
+                const row = e.target.closest('tr');
+                if (row) {
+                    const dayNum = parseInt(row.getAttribute('data-day'));
+                    if (dayNum > FREE_ROWS) {
+                        e.target.blur();
+                        openModal();
+                    }
+                }
+            }
+        });
+
+        function openModal() {
+            document.getElementById('premiumModal').classList.add('active');
+            document.getElementById('pinInput').value = '';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+            setTimeout(() => document.getElementById('pinInput').focus(), 100);
+        }
+
+        function closeModal() {
+            document.getElementById('premiumModal').classList.remove('active');
+        }
+
+        function unlockPremium() {
+            const pin = document.getElementById('pinInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+            if (pin === CORRECT_PIN) {
+                isPremium = true;
+                localStorage.setItem('myForexJournal_premium', 'true');
+                successMsg.style.display = 'block';
+                errorMsg.style.display = 'none';
+                setTimeout(() => { activatePremium(); closeModal(); }, 1500);
+            } else {
+                errorMsg.style.display = 'block';
+                successMsg.style.display = 'none';
+                document.getElementById('pinInput').value = '';
+            }
+        }
+
+        function sendReceipt() {
+            const message = encodeURIComponent(`Hello, I just made a payment of ₦10,000 for My Forex Journal Premium upgrade.\n\nBank: OPay\nAccount: 8112401459\nName: Michael Segun Martin\n\nPlease activate my premium access.`);
+            window.open(`https://wa.me/?text=${message}`, '_blank');
+        }
+
+        function activatePremium() {
+            const btn = document.getElementById('upgradeBtn');
+            btn.textContent = 'Premium Active ✅';
+            btn.classList.add('premium-active');
+            btn.onclick = null;
+            document.querySelectorAll('tr.locked').forEach(row => {
+                row.classList.remove('locked');
+                row.removeAttribute('onclick');
+            });
+        }
+
+        function checkPremiumStatus() {
+            if (localStorage.getItem('myForexJournal_premium') === 'true') {
+                isPremium = true;
+                activatePremium();
+            }
+        }
+
+        function updateRow(rowNum) {
+            if (!isPremium && rowNum > FREE_ROWS) { openModal(); return; }
+            calculateLotSize(rowNum);
+            calculateProfit(rowNum);
+            updateCalculations();
+            saveState();
+        }
+
+        function calculateLotSize(rowNum) {
+            const row = document.getElementById(`row-${rowNum}`);
+            const pair = row.querySelector('.pair-select').value;
+            const entry = parseFloat(row.querySelector('.entry-price').value);
+            const sl = parseFloat(row.querySelector('.sl-price').value);
+            const riskPercent = parseFloat(row.querySelector('.risk-percent').value) || 1;
+            if (!pair || !entry || !sl) return;
+            const asset = assetDictionary[pair];
+            if (!asset) return;
+            const currentBalance = parseFloat(document.getElementById('startingBalance').value) || 10000;
+            const riskAmount = currentBalance * (riskPercent / 100);
+            const pipValue = Math.abs(entry - sl) * asset.multiplier;
+            if (pipValue === 0) return;
+            let lotSize = (riskAmount / pipValue) / 10;
+            lotSize = Math.round(lotSize * 100) / 100;
+            row.querySelector('.lot-size').value = lotSize.toFixed(2);
+        }
+
+        function calculateProfit(rowNum) {
+            const row = document.getElementById(`row-${rowNum}`);
+            const pair = row.querySelector('.pair-select').value;
+            const entry = parseFloat(row.querySelector('.entry-price').value);
+            const tp = parseFloat(row.querySelector('.tp-price').value);
+            const sl = parseFloat(row.querySelector('.sl-price').value);
+            const lotSize = parseFloat(row.querySelector('.lot-size').value);
+            const isWin = row.querySelector('.win-check').checked;
+            const isLoss = row.querySelector('.loss-check').checked;
+            if (!pair || !entry || !lotSize) return;
+            const asset = assetDictionary[pair];
+            if (!asset) return;
+            let pips = 0, profit = 0;
+            if (isWin && tp) {
+                pips = Math.abs(tp - entry) * asset.multiplier;
+                profit = pips * lotSize * 10;
+            } else if (isLoss && sl) {
+                pips = -Math.abs(sl - entry) * asset.multiplier;
+                profit = pips * lotSize * 10;
+            }
+            row.querySelector('.pips-cell').textContent = pips > 0 ? `+${pips.toFixed(1)}` : pips.toFixed(1);
+            row.querySelector('.profit-cell').textContent = profit >= 0 ? `$${profit.toFixed(2)}` : `-$${Math.abs(profit).toFixed(2)}`;
+            row.querySelector('.profit-cell').style.color = profit >= 0 ? '#00d4aa' : '#ff4444';
+        }
+
+        function calculateRunningTime(rowNum) {
+            const row = document.getElementById(`row-${rowNum}`);
+            const timeIn = row.querySelector('input[type="time"]').value;
+            const timeOut = row.querySelectorAll('input[type="time"]')[1].value;
+            if (timeIn && timeOut) {
+                const start = new Date(`2000-01-01T${timeIn}`);
+                const end = new Date(`2000-01-01T${timeOut}`);
+                let diff = (end - start) / 1000 / 60;
+                if (diff < 0) diff += 24 * 60;
+                const hours = Math.floor(diff / 60);
+                const mins = Math.round(diff % 60);
+                row.querySelector('.running-time').textContent = `${hours}h ${mins}m`;
+            }
+            saveState();
+        }
+
+        function handleWinLoss(rowNum, type) {
+            if (!isPremium && rowNum > FREE_ROWS) { openModal(); return; }
+            const row = document.getElementById(`row-${rowNum}`);
+            const winCheck = row.querySelector('.win-check');
+            const lossCheck = row.querySelector('.loss-check');
+            if (type === 'win' && winCheck.checked) lossCheck.checked = false;
+            else if (type === 'loss' && lossCheck.checked) winCheck.checked = false;
+            calculateProfit(rowNum);
+            updateCalculations();
+            saveState();
+        }
+
+        // ==================== PROFIT CONSISTENCY ONLY ====================
+        function calculateProfitConsistency() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let profits = [];
+            
+            rows.forEach((row, index) => {
+                if (!isPremium && index >= FREE_ROWS) return;
+                
+                const profitText = row.querySelector('.profit-cell').textContent;
+                if (profitText && profitText !== '-') {
+                    const profit = parseFloat(profitText.replace(/[^0-9.-]/g, ''));
+                    const isNegative = profitText.includes('-');
+                    profits.push(isNegative ? -Math.abs(profit) : profit);
+                }
+            });
+            
+            if (profits.length < 2) return 0;
+            
+            // Calculate Coefficient of Variation (CV) - lower is more consistent
+            const mean = profits.reduce((a, b) => a + b, 0) / profits.length;
+            if (mean === 0) return 0;
+            
+            const variance = profits.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / profits.length;
+            const stdDev = Math.sqrt(variance);
+            const cv = (stdDev / Math.abs(mean)) * 100; // Coefficient of variation as percentage
+            
+            // Convert CV to consistency score (inverse relationship)
+            // Lower CV = higher consistency score
+            // CV of 0% = 100% consistency, CV of 100%+ = 0% consistency
+            let consistencyScore = Math.max(0, Math.min(100, 100 - cv));
+            
+            return Math.round(consistencyScore);
+        }
+
+        // ==================== BEST STRATEGY ====================
+        function calculateBestStrategy() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let strategyStats = {};
+            
+            rows.forEach((row, index) => {
+                if (!isPremium && index >= FREE_ROWS) return;
+                const isWin = row.querySelector('.win-check').checked;
+                const isLoss = row.querySelector('.loss-check').checked;
+                const strategy = row.querySelectorAll('input[type="text"]')[0].value?.trim();
+                
+                if ((isWin || isLoss) && strategy) {
+                    if (!strategyStats[strategy]) strategyStats[strategy] = { wins: 0, total: 0, winRate: 0 };
+                    strategyStats[strategy].total++;
+                    if (isWin) strategyStats[strategy].wins++;
+                }
+            });
+            
+            let bestStrategy = null, bestWinRate = 0, bestStats = null;
+            Object.entries(strategyStats).forEach(([strategy, stats]) => {
+                if (stats.total >= 3) {
+                    stats.winRate = (stats.wins / stats.total * 100).toFixed(1);
+                    if (parseFloat(stats.winRate) > bestWinRate) {
+                        bestWinRate = parseFloat(stats.winRate);
+                        bestStrategy = strategy;
+                        bestStats = stats;
+                    }
+                }
+            });
+            
+            return { name: bestStrategy, winRate: bestWinRate, stats: bestStats, allStrategies: strategyStats };
+        }
+
+        // ==================== UPDATED DASHBOARD ====================
+        function updateCalculations() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let totalTrades = 0, totalWins = 0, personalTrades = 0, personalWins = 0;
+            let signalTrades = 0, signalWins = 0, totalProfit = 0, pairStats = {};
+            
+            const startingBalance = parseFloat(document.getElementById('startingBalance').value) || 10000;
+            
+            rows.forEach((row, index) => {
+                if (!isPremium && index >= FREE_ROWS) return;
+                const isSignal = row.querySelector('.signal-check').checked;
+                const isWin = row.querySelector('.win-check').checked;
+                const isLoss = row.querySelector('.loss-check').checked;
+                const pair = row.querySelector('.pair-select').value;
+                const profitText = row.querySelector('.profit-cell').textContent;
+                
+                if (isWin || isLoss) {
+                    totalTrades++;
+                    if (isWin) totalWins++;
+                    const profit = parseFloat(profitText.replace(/[^0-9.-]/g, '')) || 0;
+                    const isNegative = profitText.includes('-');
+                    totalProfit += isNegative ? -Math.abs(profit) : profit;
+                    
+                    if (isSignal) { signalTrades++; if (isWin) signalWins++; }
+                    else { personalTrades++; if (isWin) personalWins++; }
+                    
+                    if (pair) {
+                        if (!pairStats[pair]) pairStats[pair] = { trades: 0, wins: 0 };
+                        pairStats[pair].trades++;
+                        if (isWin) pairStats[pair].wins++;
+                    }
+                }
+            });
+            
+            const currentBalance = startingBalance + totalProfit;
+            document.getElementById('currentBalance').textContent = `$${currentBalance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            const overallRate = totalTrades > 0 ? (totalWins / totalTrades * 100).toFixed(1) : 0;
+            document.getElementById('overallWinRate').textContent = `${overallRate}%`;
+            
+            const personalRate = personalTrades > 0 ? (personalWins / personalTrades * 100).toFixed(1) : 0;
+            document.getElementById('personalWinRate').textContent = `${personalRate}%`;
+            
+            const signalRate = signalTrades > 0 ? (signalWins / signalTrades * 100).toFixed(1) : 0;
+            document.getElementById('signalWinRate').textContent = `${signalRate}%`;
+            
+            const sortedPairs = Object.entries(pairStats).sort((a, b) => b[1].trades - a[1].trades).slice(0, 5);
+            const topPairsHtml = sortedPairs.length > 0 
+                ? sortedPairs.map(([pair, stats]) => `<div class="stat-item"><div class="stat-label">${pair}</div><div class="stat-value">${stats.trades} trades</div></div>`).join('')
+                : '<div class="stat-item"><div class="stat-label">No data yet</div></div>';
+            document.getElementById('topPairs').innerHTML = topPairsHtml;
+            
+            const bestPair = Object.entries(pairStats).filter(([_, s]) => s.trades >= 3).sort((a, b) => (b[1].wins/b[1].trades) - (a[1].wins/a[1].trades))[0];
+            document.getElementById('bestPair').textContent = bestPair ? `${bestPair[0]} (${(bestPair[1].wins/bestPair[1].trades*100).toFixed(0)}%)` : '-';
+            
+            // PROFIT CONSISTENCY ONLY
+            const profitConsistency = calculateProfitConsistency();
+            const bestStrategyData = calculateBestStrategy();
+            
+            const consistencyEl = document.getElementById('consistencyScore');
+            if (consistencyEl) {
+                consistencyEl.textContent = `${profitConsistency}%`;
+                consistencyEl.className = 'dash-value ' + (profitConsistency >= 80 ? 'consistency-high' : profitConsistency >= 50 ? 'consistency-medium' : 'consistency-low');
+            }
+            
+            const bestStrategyEl = document.getElementById('bestStrategy');
+            if (bestStrategyEl) {
+                if (bestStrategyData.name) {
+                    bestStrategyEl.textContent = `${bestStrategyData.name} (${bestStrategyData.winRate}%)`;
+                    bestStrategyEl.style.color = '#ffd700';
+                } else {
+                    bestStrategyEl.textContent = '-';
+                    bestStrategyEl.style.color = '';
+                }
+            }
+        }
+
+        function clearAll() {
+            if (!isPremium) { openModal(); return; }
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                document.querySelectorAll('#tableBody input, #tableBody select').forEach(input => {
+                    if (input.type === 'checkbox') input.checked = false;
+                    else input.value = '';
+                });
+                document.querySelectorAll('.profit-cell').forEach(cell => { cell.textContent = '-'; cell.style.color = ''; });
+                document.querySelectorAll('.pips-cell, .running-time').forEach(cell => cell.textContent = '-');
+                localStorage.removeItem('myForexJournal_data');
+                updateCalculations();
+            }
+        }
+
+        function exportData() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let csv = 'Day,Pair,Strategy,Rules,Signal,Time In,Time Out,Running Time,Entry,SL,TP,Profit,Risk %,Win,Loss,Lot Size,Pips\n';
+            rows.forEach((row, index) => {
+                if (!isPremium && index >= FREE_ROWS) return;
+                const cells = row.querySelectorAll('td');
+                const values = Array.from(cells).map((cell, i) => {
+                    const input = cell.querySelector('input, select');
+                    if (input) return input.type === 'checkbox' ? (input.checked ? 'Yes' : 'No') : (input.value || '');
+                    return cell.textContent || '';
+                });
+                csv += values.join(',') + '\n';
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MyForexJournal_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        function saveState() {
+            const data = [];
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach((row, index) => {
+                if (!isPremium && index >= FREE_ROWS) return;
+                data.push({
+                    pair: row.querySelector('.pair-select').value,
+                    strategy: row.querySelectorAll('input[type="text"]')[0].value,
+                    rules: row.querySelectorAll('input[type="checkbox"]')[0].checked,
+                    signal: row.querySelector('.signal-check').checked,
+                    timeIn: row.querySelectorAll('input[type="time"]')[0].value,
+                    timeOut: row.querySelectorAll('input[type="time"]')[1].value,
+                    entry: row.querySelector('.entry-price').value,
+                    sl: row.querySelector('.sl-price').value,
+                    tp: row.querySelector('.tp-price').value,
+                    risk: row.querySelector('.risk-percent').value,
+                    win: row.querySelector('.win-check').checked,
+                    loss: row.querySelector('.loss-check').checked,
+                    lotSize: row.querySelector('.lot-size').value
+                });
+            });
+            localStorage.setItem('myForexJournal_data', JSON.stringify(data));
+            localStorage.setItem('myForexJournal_startingBalance', document.getElementById('startingBalance').value);
+        }
+
+        function loadState() {
+            const savedData = localStorage.getItem('myForexJournal_data');
+            const savedBalance = localStorage.getItem('myForexJournal_startingBalance');
+            if (savedBalance) document.getElementById('startingBalance').value = savedBalance;
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    const rows = document.querySelectorAll('#tableBody tr');
+                    data.forEach((rowData, index) => {
+                        if (index >= rows.length) return;
+                        const row = rows[index];
+                        row.querySelector('.pair-select').value = rowData.pair || '';
+                        row.querySelectorAll('input[type="text"]')[0].value = rowData.strategy || '';
+                        row.querySelectorAll('input[type="checkbox"]')[0].checked = rowData.rules || false;
+                        row.querySelector('.signal-check').checked = rowData.signal || false;
+                        row.querySelectorAll('input[type="time"]')[0].value = rowData.timeIn || '';
+                        row.querySelectorAll('input[type="time"]')[1].value = rowData.timeOut || '';
+                        row.querySelector('.entry-price').value = rowData.entry || '';
+                        row.querySelector('.sl-price').value = rowData.sl || '';
+                        row.querySelector('.tp-price').value = rowData.tp || '';
+                        row.querySelector('.risk-percent').value = rowData.risk || '';
+                        row.querySelector('.win-check').checked = rowData.win || false;
+                        row.querySelector('.loss-check').checked = rowData.loss || false;
+                        row.querySelector('.lot-size').value = rowData.lotSize || '';
+                        if (rowData.timeIn && rowData.timeOut) calculateRunningTime(index + 1);
+                        if (rowData.pair && rowData.entry && rowData.sl) calculateLotSize(index + 1);
+                        if ((rowData.win || rowData.loss) && rowData.pair) calculateProfit(index + 1);
+                    });
+                    updateCalculations();
+                } catch (e) { console.error('Error loading saved data:', e); }
+            }
+        }
+
+        document.getElementById('premiumModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+        document.getElementById('pinInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') unlockPremium(); });
+    </script>
+</body>
+</html>
